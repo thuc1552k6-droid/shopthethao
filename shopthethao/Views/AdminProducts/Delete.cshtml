@@ -1,0 +1,25 @@
+﻿@model shopthethao.Models.Product
+@{
+    ViewBag.Title = "Xóa sản phẩm";
+}
+
+<h2>Xác nhận xóa</h2>
+
+<div class="card p-3">
+    <h4>@Model.Name</h4>
+    <p>Giá: @Model.Price.ToString("N0") đ</p>
+    <p>Stock: @Model.Stock</p>
+    <p>Danh mục: @(Model.Category?.Name ?? "-")</p>
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" width="200" />
+    }
+</div>
+
+@using (Html.BeginForm("DeleteConfirmed", "AdminProducts", FormMethod.Post, new { @class = "mt-3" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    <button class="btn btn-danger">Xóa</button>
+    <a class="btn btn-secondary" href="@Url.Action("Index")">Hủy</a>
+}

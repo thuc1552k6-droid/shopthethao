@@ -1,0 +1,305 @@
+﻿@using Microsoft.AspNet.Identity
+@using Microsoft.AspNet.Identity.Owin
+@using shopthethao.Models
+
+@{
+    Layout = null;
+    var cartCount = ViewBag.CartCount ?? 0;
+    var title = ViewBag.Title ?? "Shop Thể Thao";
+
+    bool isAdmin = false;
+    if (Request.IsAuthenticated)
+    {
+        try
+        {
+            var uid = User.Identity.GetUserId();
+            var um = HttpContext.Current.GetOwinContext().GetUserManager<ApplicationUserManager>();
+            isAdmin = um != null && um.IsInRole(uid, "Admin");
+        }
+        catch
+        {
+            isAdmin = false;
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Your site CSS -->
+    <link rel="stylesheet" href="~/Content/site.css" />
+    <!-- Optional preview CSS (local) -->
+    <link rel="stylesheet" href="/mnt/data/site-fixed.css" />
+
+    <link rel="stylesheet" href="~/Content/site-product-detail.css" />
+
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+
+    @* Toast & Error Alerts *@
+    @{
+        var toast = TempData["toast"] as string;
+        var error = TempData["error"] as string;
+    }
+    @if (!string.IsNullOrEmpty(toast) || !string.IsNullOrEmpty(error))
+    {
+        <div class="container mt-3">
+            @if (!string.IsNullOrEmpty(toast))
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @toast
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- TOPBAR (blue) - logo removed from here as requested -->
+    <div class="topbar text-white small">
+        <div class="container d-flex justify-content-between align-items-center py-1">
+            <div class="d-flex align-items-center gap-3">
+                @* Name/logo removed per request - keep only small icons/info *@
+                <span class="d-none d-md-inline"><i class="fa-solid fa-truck-fast me-1"></i> Vận chuyển toàn quốc</span>
+                <span class="d-none d-md-inline"><i class="fa-regular fa-credit-card me-1"></i> COD khi nhận hàng</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                <a class="text-white" href="tel:0362710315">
+                    <i class="fa-solid fa-phone-volume me-1"></i> HOTLINE: <b>0362710315</b>
+                </a>
+                <a class="text-white" href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-location-dot me-1"></i> Hệ thống cửa hàng
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER (logo moved here, before site name) -->
+    <header class="header shadow-sm">
+        <div class="container d-flex align-items-center py-3">
+
+            <!-- Logo + Site name -->
+            <a class="navbar-brand d-flex align-items-center fw-bold fs-4 me-4 text-orange" href="@Url.Action("Index","Products")">
+                <img src="~/Content/logo.png" alt="Logo" style="height:42px; width:auto; object-fit:contain;" class="me-3" />
+                <span>T&T Sport1</span>
+            </a>
+
+            <!-- Search (center) -->
+            <div class="search-wrapper flex-grow-1 d-flex justify-content-center">
+                <form action="@Url.Action("Search","Products")" method="get" class="search-pill position-relative w-100" style="max-width:900px;">
+                    <button type="submit" class="search-pill-icon btn p-0" aria-label="Tìm kiếm">
+                        <i class="fa fa-search"></i>
+                    </button>
+                    <input id="search-input" name="q" type="search" class="search-pill-input" placeholder="Nhập từ khóa để tìm kiếm (ví dụ: giày, áo, vợt...)" />
+                    <div id="search-suggestions" class="list-group position-absolute"></div>
+                </form>
+            </div>
+
+            <!-- Header actions (orders / user / cart / admin) -->
+            <div class="d-flex align-items-center gap-3 ms-4 header-actions-wrapper">
+
+                @if (Request.IsAuthenticated)
+                {
+                    <a href="@Url.Action("Index","Orders")" class="header-action d-flex align-items-center">
+                        <i class="fa-solid fa-box me-1"></i>
+                        <span class="d-none d-lg-inline">Đơn hàng</span>
+                    </a>
+
+                    <div class="dropdown header-user">
+                        <a class="header-action dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                            <i class="fa-regular fa-user me-1"></i>
+                            <span class="d-none d-lg-inline">@User.Identity.GetUserName()</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="@Url.Action("Index","Orders")">Đơn hàng của tôi</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Manage","Account")">Tài khoản của tôi</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                @using (Html.BeginForm("LogOff", "Account", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item">Đăng xuất</button>
+                                }
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login","Account")" class="header-action d-none d-lg-inline">Đăng nhập</a>
+                    <a href="@Url.Action("Register","Account")" class="header-action d-none d-lg-inline">Đăng ký</a>
+                }
+
+                <!-- Cart -->
+                <a href="@Url.Action("Index","Cart")" class="header-action position-relative" id="cart-anchor">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="badge text-bg-danger position-absolute top-0 start-100 translate-middle">@cartCount</span>
+                </a>
+
+                <!-- Admin quick (shows only if isAdmin) -->
+                @if (isAdmin)
+                {
+                    <div class="dropdown admin-flyout ms-2 d-none d-lg-block">
+                        <a class="btn admin-toggle d-flex align-items-center justify-content-center" href="#" id="adminFlyoutToggle" data-bs-toggle="dropdown" aria-expanded="false" title="Admin">
+                            <i class="fa-solid fa-lock"></i>
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end admin-menu" aria-labelledby="adminFlyoutToggle">
+                          
+                            <li><a class="dropdown-item" href="@Url.Action("Index","AdminProducts")"><i class="fa fa-boxes me-2"></i> Quản lý Sản phẩm</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index","AdminOrders")"><i class="fa fa-clipboard-list me-2"></i> Quản lý Đơn hàng</a></li>
+                        </ul>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </header>
+
+    <!-- NAV -->
+    <nav class="navbar navbar-expand-lg navbar-orange sticky-top shadow-sm">
+        <div class="container">
+            <button class="navbar-toggler text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-semibold align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="@Url.Action("Index","Products")">TRANG CHỦ</a></li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">SẢN PHẨM</a>
+                        @Html.Action("CategoryMenu", "Home")
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" href="@Url.Action("Index","Cart")">Giỏ hàng</a></li>
+
+                    <li class="nav-item"><a class="nav-link" href="@Url.Action("Contact","Home")">LIÊN HỆ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SLIDER -->
+    <div class="container">
+        <div id="heroCarousel" class="carousel hero-carousel slide" data-bs-ride="carousel" data-bs-interval="4500" data-bs-pause="hover">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img src="@Url.Content("~/Content/banners/banner1.jpg")" class="d-block w-100 hero-slide-img" alt="Banner 1" />
+                </div>
+                <div class="carousel-item">
+                    <img src="@Url.Content("~/Content/banners/banner2.jpg")" class="d-block w-100 hero-slide-img" alt="Banner 2" />
+                </div>
+                <div class="carousel-item">
+                    <img src="@Url.Content("~/Content/banners/banner3.jpg")" class="d-block w-100 hero-slide-img" alt="Banner 3" />
+                </div>
+            </div>
+
+            <!-- controls -->
+            <button class="carousel-control-prev custom-control" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous">
+                <span class="custom-arrow"><i class="fa fa-chevron-left"></i></span>
+            </button>
+            <button class="carousel-control-next custom-control" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next">
+                <span class="custom-arrow"><i class="fa fa-chevron-right"></i></span>
+            </button>
+
+            <!-- indicators -->
+            <div class="carousel-indicators custom-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+            </div>
+        </div>
+    </div>
+
+    @RenderSection("Hero", required: false)
+
+    <main class="pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="footer text-white mt-4">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between small">
+                <span>© @DateTime.Now.Year - Shop Thể Thao</span>
+                <div class="d-flex gap-3">
+                    <a href="@Url.Action("About","Home")" class="text-white-50">Giới thiệu</a>
+                    <a href="@Url.Action("Contact","Home")" class="text-white-50">Liên hệ</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- jQuery & Validation -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <!-- Search suggest loader (optional) -->
+    <script>
+        (function () {
+            var scriptUrl = '@Url.Content("~/Scripts/search-suggest.js")';
+            var xhr = new XMLHttpRequest();
+            xhr.open('HEAD', scriptUrl, true);
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    var s = document.createElement('script');
+                    s.src = scriptUrl;
+                    document.body.appendChild(s);
+                }
+            };
+            try { xhr.send(); } catch (e) { }
+        })();
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Hero slider init -->
+    <script>
+        (function () {
+            var el = document.getElementById('heroCarousel');
+            if (!el) return;
+            var carousel = bootstrap.Carousel.getOrCreateInstance(el, {
+                interval: 4500,
+                ride: 'carousel',
+                pause: 'hover',
+                wrap: true
+            });
+
+            var resumeTimeout;
+            function scheduleResume() {
+                clearTimeout(resumeTimeout);
+                carousel.pause();
+                resumeTimeout = setTimeout(function () { carousel.cycle(); }, 2000);
+            }
+            el.querySelectorAll('[data-bs-slide], .carousel-indicators button').forEach(function (btn) {
+                btn.addEventListener('click', scheduleResume);
+            });
+        })();
+    </script>
+
+    <script src="~/Scripts/product-detail.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

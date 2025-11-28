@@ -1,0 +1,35 @@
+﻿@model shopthethao.Models.Order
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+}
+
+<div class="container my-4">
+    <h2>Đặt hàng thành công</h2>
+
+    @if (Model == null)
+    {
+        <div class="alert alert-success">Đặt hàng thành công. Mã đơn hàng sẽ được gửi tới bạn.</div>
+    }
+    else
+    {
+        <div class="mb-3">
+            <strong>Mã đơn:</strong> @Model.Id
+        </div>
+        <div class="mb-3">
+            <strong>Tổng:</strong> @String.Format("{0:N0}", Model.Total) ₫
+        </div>
+        <div class="mb-3">
+            <strong>Chúng tôi sẽ liên hệ theo số điện thoại:</strong> @Model.Phone
+        </div>
+
+        <h4>Chi tiết đơn</h4>
+        <ul>
+            @foreach (var it in Model.Items)
+            {
+                <li>@(it.ProductName ?? it.Product?.Name ?? "Sản phẩm") - @it.Quantity x @String.Format("{0:N0}", it.UnitPrice) ₫</li>
+            }
+        </ul>
+
+        <a href="@Url.Action("Index","Orders")" class="btn btn-primary">Xem lịch sử đơn hàng</a>
+    }
+</div>

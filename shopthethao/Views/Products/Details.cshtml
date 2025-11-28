@@ -1,0 +1,279 @@
+﻿@model shopthethao.Models.Product
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Helper: parse CSV-like options
+    Func<string, IEnumerable<string>> parseOptions = s =>
+    {
+        if (string.IsNullOrWhiteSpace(s)) return Enumerable.Empty<string>();
+        return s.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => !string.IsNullOrEmpty(x));
+    };
+
+    // Helper: split specs by new line
+    Func<string, IEnumerable<string>> parseSpecs = s =>
+    {
+        if (string.IsNullOrWhiteSpace(s)) return Enumerable.Empty<string>();
+        return s.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => !string.IsNullOrEmpty(x));
+    };
+
+    // Images: support single ImageUrl or comma-separated list
+    var images = new List<string>();
+    if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        if (Model.ImageUrl.Contains(","))
+        {
+            images = Model.ImageUrl
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .ToList();
+        }
+        else
+        {
+            images.Add(Model.ImageUrl.Trim());
+        }
+    }
+
+    var colors = parseOptions(Model.ColorOptions).ToList();
+    var sizes = parseOptions(Model.SizeOptions).ToList();
+    var specs = parseSpecs(Model.Specs).ToList();
+
+    // fallback sizes for clothing if none provided (optional)
+    if (!sizes.Any())
+    {
+        var cat = (Model.Category != null ? Model.Category.Name : (ViewBag.CategoryName as string ?? "") ?? "").ToLower();
+        var clothingDefault = new List<string> { "S", "M", "L", "XL", "XXL" };
+        var shoeDefault = new List<string> { "36", "37", "38", "39", "40", "41", "42" };
+
+        if (cat.Contains("quần") || cat.Contains("áo") || cat.Contains("vest") || cat.Contains("jacket") || cat.Contains("t-shirt"))
+        {
+            sizes = clothingDefault;
+        }
+        else if (cat.Contains("giày") || cat.Contains("shoe") || cat.Contains("sneaker"))
+        {
+            sizes = shoeDefault;
+        }
+    }
+
+    var categoryName = Model.Category != null ? Model.Category.Name : (ViewBag.CategoryName as string ?? "");
+    var categorySlug = ViewBag.CategorySlug as string ?? "";
+}
+
+<link rel="stylesheet" href="~/Content/site-product-detail.css" />
+<meta name="product-id" content="@Model.Id" />
+
+<div class="product-page container" data-product-id="@Model.Id">
+    <nav aria-label="breadcrumb" class="breadcrumb-wrap mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index","Products")">Trang chủ</a></li>
+            @if (!string.IsNullOrEmpty(categoryName))
+            {
+                <li class="breadcrumb-item"><a href="@Url.Action("Category","Products", new { slug = categorySlug })">@categoryName</a></li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row product-top">
+        <div class="col-lg-6">
+            <div class="product-gallery card p-3">
+                <div class="main-image">
+                    <img id="pd-main-img"
+                         src="@(images.Any() ? Url.Content(images.First()) : Url.Content("~/Content/no-image.png"))"
+                         alt="@Model.Name" />
+                </div>
+
+                <div class="thumbs d-flex mt-3">
+                    @if (images.Any())
+                    {
+                        foreach (var img in images)
+                        {
+                            <div class="thumb me-2" data-src="@Url.Content(img)">
+                                <img src="@Url.Content(img)" alt="@Model.Name" />
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="thumb" data-src="~/Content/no-image.png">
+                            <img src="~/Content/no-image.png" alt="no image" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="product-info">
+                <h1 class="product-title">@Model.Name</h1>
+
+                <div class="meta d-flex align-items-center mb-2">
+                    <div class="sku me-3">Mã SP: <strong>@Model.Id</strong></div>
+                    <div class="category">Danh mục: <strong>@categoryName</strong></div>
+                </div>
+
+                <div class="price-row d-flex align-items-center mb-3">
+                    <div class="price me-3">@String.Format("{0:N0} đ", Model.Price)</div>
+                    <div class="stock text-muted">@((Model.Stock > 0) ? "Còn hàng" : "Hết hàng")</div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <div class="short-desc mb-3">@Html.Raw(Model.Description.Length > 350 ? Model.Description.Substring(0, Math.Min(350, Model.Description.Length)) + "..." : Model.Description)</div>
+                }
+
+                @* Options *@
+                <div class="product-options mb-3" id="product-options">
+                    @if (colors.Any())
+                    {
+                        <div class="opt-row mb-2">
+                            <label class="d-block mb-1">Chọn màu sắc</label>
+                            <div class="options-list" data-group="color">
+                                @foreach (var c in colors)
+                                {
+                                    <button type="button" class="btn btn-option me-1" data-group="color" data-value="@c">@c</button>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (sizes.Any())
+                    {
+                        <div class="opt-row mb-2">
+                            <label class="d-block mb-1">Chọn size <span class="text-danger small">*</span></label>
+                            <div class="options-list" data-group="size">
+                                @foreach (var s in sizes)
+                                {
+                                    <button type="button" class="btn btn-option size-option me-1" data-group="size" data-value="@s">@s</button>
+                                }
+                            </div>
+                            <div class="invalid-feedback text-danger mt-1" id="size-feedback" style="display:none;">
+                                Vui lòng chọn size trước khi mua.
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="qty-add d-flex align-items-center mb-3">
+                    <div class="qty d-inline-flex align-items-center me-3">
+                        <button type="button" class="qty-btn" id="qty-decr">-</button>
+                        <input id="qty-input" type="number" value="1" min="1" class="form-control form-control-sm text-center" style="width:70px;" />
+                        <button type="button" class="qty-btn" id="qty-incr">+</button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="btn-buy-now" class="btn btn-buy me-2">MUA NGAY</button>
+                        <button id="btn-add-cart" class="btn btn-cart"><i class="fa fa-shopping-cart"></i> THÊM VÀO GIỎ</button>
+                    </div>
+                </div>
+
+                <ul class="product-benefits list-unstyled small mb-0">
+                    <li><i class="fa fa-gift text-warning me-2"></i> Quà tặng (tuỳ chương trình)</li>
+                    <li><i class="fa fa-check-circle text-success me-2"></i> Sản phẩm chính hãng</li>
+                    <li><i class="fa fa-headset text-primary me-2"></i> Hỗ trợ tư vấn</li>
+                </ul>
+
+                @* Server-side fallback form (CartController.Add) *@
+                @using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { id = "form-add-cart" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @* important: name must match controller Add signature: id, quantity, color, size *@
+                    @Html.Hidden("id", Model.Id, new { id = "form-id" })
+                    @Html.Hidden("quantity", "1", new { id = "form-quantity" })
+                    @Html.Hidden("color", "", new { id = "form-color" })
+                    @Html.Hidden("size", "", new { id = "form-size" })
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="row mt-4">
+        <div class="col-lg-9">
+            <div class="card tabs-card">
+                <ul class="nav nav-tabs" id="pdTabs" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" id="desc-tab" data-bs-toggle="tab" href="#desc">Mô tả sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" id="spec-tab" data-bs-toggle="tab" href="#spec">Thông số kỹ thuật</a></li>
+                    <li class="nav-item"><a class="nav-link" id="rev-tab" data-bs-toggle="tab" href="#rev">Đánh giá</a></li>
+                </ul>
+
+                <div class="tab-content p-4">
+                    <div class="tab-pane fade show active" id="desc">@Html.Raw(Model.Description ?? "<p>Chưa có mô tả.</p>")</div>
+
+                    <div class="tab-pane fade" id="spec">
+                        @if (specs.Any())
+                        {
+                            <ul class="product-specs">
+                                @foreach (var sp in specs)
+                                {
+                                    <li>@Html.Raw(HttpUtility.HtmlEncode(sp))</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p>Chưa có thông số kỹ thuật.</p>
+                        }
+                    </div>
+
+                    <div class="tab-pane fade" id="rev">
+                        @if (System.IO.File.Exists(Server.MapPath("~/Views/Shared/_ProductReviews.cshtml")))
+                        {
+                            @Html.Partial("_ProductReviews", Model)
+                        }
+                        else
+                        {
+                            <p>Chưa có đánh giá.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related -->
+            <div class="related-products mt-5">
+                <h3 class="section-title">Sản phẩm liên quan</h3>
+                <div class="row">
+                    @{
+                        var related = ViewBag.RelatedProducts as IEnumerable<shopthethao.Models.Product>;
+                        if (related != null && related.Any())
+                        {
+                            foreach (var rp in related)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <div class="product-card text-center">
+                                        <a href="@Url.Action("Details","Products", new { id = rp.Id })">
+                                            <img src="@Url.Content(rp.ImageUrl ?? "~/Content/no-image.png")" alt="@rp.Name" style="max-width:120px;" />
+                                            <div class="card-body pt-2">
+                                                <div class="prod-name">@rp.Name</div>
+                                                <div class="prod-price text-danger">@String.Format("{0:N0} đ", rp.Price)</div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p>Không có sản phẩm liên quan.</p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card sidebar-card p-3 sticky-top">
+                <h6 class="sidebar-title">Thông tin cửa hàng</h6>
+                <p class="mb-0">Hotline: <b>0362710315</b></p>
+                <p class="mb-0">Giao hàng toàn quốc</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/product-detail.js"></script>
+}

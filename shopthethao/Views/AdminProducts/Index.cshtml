@@ -1,0 +1,54 @@
+﻿@model IEnumerable<shopthethao.Models.Product>
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+}
+
+<h2>Quản lý sản phẩm</h2>
+
+<p>
+    <a class="btn btn-primary" href="@Url.Action("Create")">+ Thêm sản phẩm</a>
+</p>
+
+<form method="get" class="form-inline mb-2">
+    <input type="text" name="q" value="@ViewBag.Search" placeholder="Tìm kiếm..." class="form-control mr-2" />
+    <button class="btn btn-secondary">Tìm</button>
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Ảnh</th>
+            <th>Tên</th>
+            <th>Giá</th>
+            <th>Stock</th>
+            <th>Danh mục</th>
+            <th>Trạng thái</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>
+                    @if (!String.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" width="80" />
+                    }
+                </td>
+                <td>@item.Name</td>
+                <td>@item.Price.ToString("N0") đ</td>
+                <td>@item.Stock</td>
+                <td>@(item.Category?.Name ?? "-")</td>
+                <td>@(item.IsActive ? "Hiện" : "Ẩn")</td>
+                <td>
+                    <a class="btn btn-sm btn-info" href="@Url.Action("Details", new { id = item.Id })">Xem</a>
+                    <a class="btn btn-sm btn-warning" href="@Url.Action("Edit", new { id = item.Id })">Sửa</a>
+                    <a class="btn btn-sm btn-danger" href="@Url.Action("Delete", new { id = item.Id })">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

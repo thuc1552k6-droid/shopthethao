@@ -1,0 +1,75 @@
+﻿@model shopthethao.Models.Product
+@{
+    ViewBag.Title = "Tạo sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // sửa nếu layout bạn khác
+}
+
+<h2>Tạo sản phẩm</h2>
+
+@using (Html.BeginForm("Create", "AdminProducts", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Name)
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Description)
+        @Html.TextAreaFor(m => m.Description, 4, 80, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Description)
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col">
+            @Html.LabelFor(m => m.Price)
+            @Html.TextBoxFor(m => m.Price, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.Price)
+        </div>
+        <div class="col">
+            @Html.LabelFor(m => m.Stock)
+            @Html.TextBoxFor(m => m.Stock, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.Stock)
+        </div>
+    </div>
+
+    <div class="mb-3">
+        @Html.Label("Danh mục")
+        @Html.DropDownList("CategoryId", (SelectList)ViewBag.Categories, "Chọn danh mục", new { @class = "form-control" })
+        @Html.ValidationMessage("CategoryId")
+    </div>
+
+    <div class="mb-3">
+        <label>Ảnh sản phẩm</label>
+        <input type="file" name="imageFile" class="form-control" />
+    </div>
+
+    <div class="form-check mb-3">
+        @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input", id = "isActive" })
+        <label class="form-check-label" for="isActive">Kích hoạt</label>
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.ColorOptions)
+        @Html.TextBoxFor(m => m.ColorOptions, new { @class = "form-control", placeholder = "Dark Olive,Black/Red,..." })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.SizeOptions)
+        @Html.TextBoxFor(m => m.SizeOptions, new { @class = "form-control", placeholder = "4U5,4U6,..." })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Specs)
+        @Html.TextAreaFor(m => m.Specs, 4, 80, new { @class = "form-control", placeholder = "Mỗi dòng: Tên: Giá trị" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    @Html.ActionLink("Hủy", "Index", null, new { @class = "btn btn-secondary ms-2" })
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

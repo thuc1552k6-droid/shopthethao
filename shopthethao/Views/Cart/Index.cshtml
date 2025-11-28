@@ -1,0 +1,146 @@
+﻿@model IEnumerable<shopthethao.Models.CartItem>
+@{
+    ViewBag.Title = "Giỏ hàng";
+    var total = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<h2 class="mb-3">Giỏ hàng</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">
+        Giỏ hàng của bạn đang trống.
+    </div>
+
+    <a href="@Url.Action("Index","Products")" class="btn btn-primary">
+        Tiếp tục mua sắm
+    </a>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th class="text-center" style="width:180px;">Số lượng</th>
+                <th class="text-end" style="width:140px;">Giá</th>
+                <th class="text-end" style="width:160px;">Tổng</th>
+                <th style="width:110px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <img src="@(!string.IsNullOrEmpty(item.Image) ? Url.Content(item.Image) : Url.Content("~/Content/no-image.png"))"
+                             style="height:48px;width:48px;object-fit:cover" class="me-2 rounded" />
+                        <strong>@item.Name</strong>
+
+                        @if (!string.IsNullOrEmpty(item.Color) || !string.IsNullOrEmpty(item.Size))
+                        {
+                            <div class="text-muted small mt-1">
+                                @if (!string.IsNullOrEmpty(item.Color))
+                                {<span>Màu: <b>@item.Color</b></span>}
+
+                                @if (!string.IsNullOrEmpty(item.Size))
+                                {<span class="ms-2">Size: <b>@item.Size</b></span>}
+                            </div>
+                        }
+                    </td>
+
+                    <td class="text-center">
+                        @using (Html.BeginForm("Update", "Cart", FormMethod.Post, new { @class = "d-inline update-item-form" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.Hidden("id", item.ProductId)
+                            @Html.Hidden("color", item.Color ?? "")
+                            @Html.Hidden("size", item.Size ?? "")
+
+                            <div class="input-group input-group-sm" style="width:150px; margin-left:auto;">
+                                <button type="button" class="btn btn-outline-secondary btn-decr">-</button>
+                                <input type="number" name="quantity" value="@item.Quantity" min="0"
+                                       class="form-control text-center qty-field" />
+                                <button type="button" class="btn btn-outline-secondary btn-incr">+</button>
+                            </div>
+
+                            <div class="mt-2">
+                                <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                            </div>
+                        }
+                    </td>
+
+                    <td class="text-end">@item.Price.ToString("N0") đ</td>
+
+                    <td class="text-end">@((item.Price * item.Quantity).ToString("N0")) đ</td>
+
+                    <td class="text-end">
+                        @using (Html.BeginForm("Remove", "Cart", FormMethod.Post, new { @class = "d-inline remove-item-form" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.Hidden("id", item.ProductId)
+                            @Html.Hidden("color", item.Color ?? "")
+                            @Html.Hidden("size", item.Size ?? "")
+                            <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between mt-3">
+        <a href="@Url.Action("Index","Products")" class="btn btn-outline-secondary">
+            Tiếp tục mua
+        </a>
+
+        <div class="h4">
+            Tạm tính:
+            <strong class="text-danger">@total.ToString("N0") đ</strong>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="@Url.Action("Index","Checkout")" class="btn btn-success btn-lg">
+            Thanh toán
+        </a>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // JS inline: xử lý + / - và confirm xóa (hoặc bạn có thể chuyển vào Scripts/cart.js)
+        (function () {
+            document.querySelectorAll('.update-item-form').forEach(function (form) {
+                var decr = form.querySelector('.btn-decr');
+                var incr = form.querySelector('.btn-incr');
+                var input = form.querySelector('.qty-field');
+
+                if (decr) decr.addEventListener('click', function () {
+                    var v = parseInt(input.value || 0) - 1;
+                    input.value = v < 0 ? 0 : v;
+                });
+                if (incr) incr.addEventListener('click', function () {
+                    var v = parseInt(input.value || 0) + 1;
+                    input.value = v;
+                });
+
+                form.addEventListener('submit', function (e) {
+                    var v = parseInt(input.value || 0);
+                    if (isNaN(v) || v < 0) {
+                        e.preventDefault();
+                        alert('Số lượng không hợp lệ');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.remove-item-form').forEach(function (f) {
+                f.addEventListener('submit', function (e) {
+                    if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        })();
+    </script>
+}

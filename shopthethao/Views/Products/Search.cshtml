@@ -1,0 +1,93 @@
+﻿@model IEnumerable<shopthethao.Models.Product>
+
+@{
+    ViewBag.Title = "Kết quả tìm kiếm";
+
+    // Values từ Controller (nếu controller đã set ViewBag.*)
+    int page = ViewBag.Page ?? 1;
+    int pageSize = ViewBag.PageSize ?? 12;
+    int total = ViewBag.Total ?? 0;
+    int totalPages = (int)Math.Ceiling((double)total / pageSize);
+
+    string q = ViewBag.Query as string ?? "";
+
+    // Tính range phân trang (tính trước trong block code để không phải mở @{} trong HTML)
+    int maxPages = 5;
+    int start = Math.Max(1, page - 2);
+    int end = Math.Min(totalPages, start + maxPages - 1);
+    if (end - start < maxPages - 1)
+    {
+        start = Math.Max(1, end - maxPages + 1);
+    }
+
+    // Helper tạo URL (dùng Url.Action trong block code)
+    Func<int, string> makeUrl = (p) =>
+        Url.Action("Search", "Products", new { q = q, page = p });
+}
+
+<div class="container my-4">
+    <h4 class="mb-3">
+        Kết quả tìm kiếm cho:
+        <span class="text-primary fw-bold">"@q"</span>
+    </h4>
+
+    <p class="text-secondary">@total sản phẩm được tìm thấy</p>
+
+    <div class="row">
+        @foreach (var p in Model)
+        {
+            <div class="col-6 col-md-3 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <a href="@Url.Action("Details","Products", new { id = p.Id })">
+                        <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? Url.Content("~/Content/Images/no-image.png") : p.ImageUrl)"
+                             class="card-img-top p-2" style="height:200px; object-fit:contain;" alt="@p.Name" />
+                    </a>
+
+                    <div class="card-body text-center">
+                        <h6 class="card-title mb-1 text-truncate" title="@p.Name">@p.Name</h6>
+                        <p class="mb-1"><small class="text-muted">@p.Category?.Name</small></p>
+                        <p class="fw-bold text-danger">
+                            @String.Format(new System.Globalization.CultureInfo("vi-VN"), "{0:N0} đ", p.Price)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* PHÂN TRANG: nếu có nhiều hơn 1 trang thì hiển thị *@
+    @if (totalPages > 1)
+    {
+        <nav class="d-flex justify-content-center mt-4" aria-label="Trang">
+            <ul class="pagination rounded-pagination">
+
+                <!-- Prev -->
+                <li class="page-item arrow @(page == 1 ? "disabled" : "")">
+                    <a class="page-link" href="@(page > 1 ? makeUrl(page - 1) : "#")" aria-label="Previous">
+                        <i class="fa fa-chevron-left"></i>
+                    </a>
+                </li>
+
+                @for (int i = start; i <= end; i++)
+                {
+                    <li class="page-item @(i == page ? "active" : "")">
+                        <a class="page-link" href="@makeUrl(i)">@i</a>
+                    </li>
+                }
+
+                @if (end < totalPages)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                    <li class="page-item"><a class="page-link" href="@makeUrl(totalPages)">@totalPages</a></li>
+                }
+
+                <!-- Next -->
+                <li class="page-item arrow @(page == totalPages ? "disabled" : "")">
+                    <a class="page-link" href="@(page < totalPages ? makeUrl(page + 1) : "#")" aria-label="Next">
+                        <i class="fa fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

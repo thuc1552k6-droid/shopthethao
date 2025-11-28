@@ -1,0 +1,61 @@
+﻿@model IEnumerable<shopthethao.Models.Order>
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+}
+
+<div class="container my-4">
+    <h2 class="mb-4">Đơn hàng của tôi</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Bạn chưa có đơn hàng nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Ngày</th>
+                        <th>Sản phẩm</th>
+                        <th>Tổng</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        var firstItem = o.Items?.FirstOrDefault();
+                        string imgUrl = firstItem?.Product?.ImageUrl ?? firstItem?.ProductName ?? Url.Content("~/Content/product-placeholder.png");
+                        <tr>
+                            <td class="align-middle">@o.Id</td>
+                            <td class="align-middle">@o.CreatedAt.ToLocalTime().ToString("g")</td>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="@(firstItem?.Product?.ImageUrl != null ? Url.Content(firstItem.Product.ImageUrl) : Url.Content("~/Content/product-placeholder.png"))"
+                                         alt="img" style="width:64px;height:64px;object-fit:cover;border-radius:6px;" />
+                                    <div>
+                                        <div class="fw-semibold">
+                                            @(firstItem?.Product?.Name ?? firstItem?.ProductName ?? "Sản phẩm")
+                                        </div>
+                                        <div class="small text-muted">
+                                            @if (firstItem != null)
+                                            {@($"{firstItem.Quantity} x {String.Format("{0:N0}", firstItem.UnitPrice)} ₫")}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="align-middle">@String.Format("{0:N0}", o.Total) ₫</td>
+                            <td class="align-middle">@o.Status.ToString()</td>
+                            <td class="align-middle text-end">
+                                @Html.ActionLink("Chi tiết", "Details", new { id = o.Id }, new { @class = "btn btn-sm btn-primary" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

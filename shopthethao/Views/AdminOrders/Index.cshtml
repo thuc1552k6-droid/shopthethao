@@ -1,0 +1,73 @@
+﻿@model IEnumerable<shopthethao.Models.Order>
+@using shopthethao.Models
+@{
+    ViewBag.Title = "Quản lý Đơn hàng";
+}
+
+<h2>Quản lý Đơn hàng</h2>
+
+<form method="get" class="form-inline mb-3">
+    <input type="text"
+           name="q"
+           value="@ViewBag.q"
+           placeholder="Tìm tên/SDT/userId"
+           class="form-control mr-2" />
+
+    <select name="status" class="form-control mr-2">
+        <option value="">--Tất cả trạng thái--</option>
+
+        @foreach (var s in Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>())
+        {
+            <option value="@((int)s)"
+                    @(ViewBag.status != null && (OrderStatus)ViewBag.status == s ? "selected" : "")>
+                @s
+            </option>
+        }
+    </select>
+
+    <button class="btn btn-primary">Lọc</button>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Người nhận</th>
+            <th>SDT</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Ngày tạo</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td>
+
+                <td>
+                    @o.RecipientName
+                    <br />
+                    <small>@o.UserId</small>
+                </td>
+
+                <td>@o.RecipientPhone</td>
+
+                <td>@o.TotalAmount.ToString("N0")</td>
+
+                <td>@o.Status</td>
+
+                <td>@o.CreatedAt.ToLocalTime().ToString("g")</td>
+
+                <td>
+                    <a class="btn btn-sm btn-info"
+                       href="@Url.Action("Details", "AdminOrders", new { id = o.Id })">
+                        Chi tiết
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

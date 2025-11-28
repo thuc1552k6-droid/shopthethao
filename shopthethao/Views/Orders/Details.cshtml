@@ -1,0 +1,92 @@
+﻿@model shopthethao.Models.Order
+@using shopthethao.Models
+@{
+    ViewBag.Title = "Chi tiết đơn #" + Model.Id;
+}
+
+<div class="container my-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>Đơn hàng #@Model.Id</h2>
+
+            <div class="mb-3">
+                <strong>Tổng:</strong> @String.Format("{0:N0}", Model.Total) ₫
+            </div>
+            <div class="mb-3">
+                <strong>Địa chỉ:</strong> @Model.ShippingAddress
+            </div>
+            <div class="mb-3">
+                <strong>Trạng thái hiện tại:</strong> <span class="badge bg-secondary">@Model.Status.ToString()</span>
+            </div>
+
+            <h5 class="mt-4">Timeline trạng thái</h5>
+            @if (Model.StatusHistories != null && Model.StatusHistories.Any())
+            {
+                <ul class="list-unstyled">
+                    @foreach (var h in Model.StatusHistories.OrderBy(h => h.CreatedAt))
+                    {
+                        <li class="mb-3">
+                            <div class="fw-bold">@h.Status.ToString() <small class="text-muted">— @h.CreatedAt.ToLocalTime().ToString("g")</small></div>
+                            @if (!string.IsNullOrEmpty(h.Note))
+                            {<div>@h.Note</div>}
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="alert alert-info">Chưa có lịch sử trạng thái.</div>
+            }
+
+            <h5 class="mt-4">Chi tiết sản phẩm</h5>
+            <div class="list-group">
+                @foreach (var it in Model.Items)
+                {
+                    <div class="list-group-item d-flex gap-3 align-items-center">
+                        <img src="@(it.Product?.ImageUrl != null ? Url.Content(it.Product.ImageUrl) : Url.Content("~/Content/product-placeholder.png"))"
+                             alt="img" style="width:84px;height:84px;object-fit:cover;border-radius:6px;" />
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@((it.Product?.Name) ?? it.ProductName)</div>
+                            @if (!string.IsNullOrEmpty(it.Product?.Description))
+                            {
+                                <div class="small text-muted">@Html.Raw((it.Product.Description.Length > 200 ? it.Product.Description.Substring(0, 200) + "..." : it.Product.Description))</div>
+                            }
+                            <div class="text-muted small mt-1">Size: @it.Size @if (!string.IsNullOrEmpty(it.Color))
+                            {<text>| Màu: @it.Color</text>}</div>
+                        </div>
+                        <div class="text-end">
+                            <div>@String.Format("{0:N0}", it.UnitPrice) ₫ x @it.Quantity</div>
+                            <div class="fw-semibold">@String.Format("{0:N0}", it.UnitPrice * it.Quantity) ₫</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* Hủy đơn (nếu trạng thái cho phép) *@
+            @if (Model.Status == OrderStatus.New || Model.Status == OrderStatus.Confirmed)
+            {
+                using (Html.BeginForm("Cancel", "Orders", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("id", Model.Id)
+                    <div class="form-group mt-3">
+                        <label>Ghi chú hủy (tuỳ chọn)</label>
+                        <textarea name="reason" class="form-control"></textarea>
+                    </div>
+                    <button class="btn btn-danger mt-2">Hủy đơn</button>
+                }
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top:20px">
+                <div class="card-body">
+                    <h6 class="card-title">Tóm tắt</h6>
+                    <div><strong>Tổng:</strong> @String.Format("{0:N0}", Model.Total) ₫</div>
+                    <div class="mt-2"><strong>Phương thức:</strong> @Model.PaymentMethod</div>
+                    <div class="mt-2"><strong>Mã giảm:</strong> @(Model.VoucherCode ?? "-")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

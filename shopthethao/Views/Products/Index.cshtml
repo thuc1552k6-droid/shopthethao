@@ -1,0 +1,106 @@
+﻿@model IEnumerable<shopthethao.Models.Product>
+@{
+    ViewBag.Title = "Danh sách sản phẩm";
+
+    int page = ViewBag.Page ?? 1;
+    int pageSize = ViewBag.PageSize ?? 12;
+    int total = ViewBag.Total ?? (Model?.Count() ?? 0);
+    int totalPages = ViewBag.TotalPages ?? (int)Math.Ceiling(total / (double)pageSize);
+
+    string q = ViewBag.Query as string;
+    string cat = ViewBag.CategorySlug as string;
+}
+
+<h2 class="text-center mt-3 mb-4">Danh sách sản phẩm</h2>
+
+<div class="row justify-content-center">
+    @foreach (var item in Model)
+    {
+        <div class="col-6 col-sm-6 col-md-4 col-lg-3 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="p-3 bg-white d-flex align-items-center justify-content-center" style="height:240px;">
+                    <img src="@Url.Content(item.ImageUrl ?? "~/Content/no-image.png")"
+                         alt="@item.Name"
+                         style="max-height:100%; max-width:100%; object-fit:contain;" />
+                </div>
+
+                <div class="card-body text-center">
+                    <h6 class="card-title fw-bold text-truncate" title="@item.Name">@item.Name</h6>
+                    <p class="text-danger fw-bold mb-0">@String.Format(new System.Globalization.CultureInfo("vi-VN"), "{0:N0} ₫", item.Price)</p>
+                </div>
+
+                <div class="card-footer bg-white text-center border-0">
+                    <a href="@Url.Action("Details", "Products", new { id = item.Id })" class="btn btn-sm btn-outline-info">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning text-center mt-4">Không có sản phẩm nào được tìm thấy.</div>
+}
+
+@* Pagination logic *@
+@{
+    int maxPagesToShow = 5;
+    int startPage = Math.Max(1, page - 2);
+    int endPage = Math.Min(totalPages, startPage + maxPagesToShow - 1);
+    if (endPage - startPage < maxPagesToShow - 1)
+    {
+        startPage = Math.Max(1, endPage - maxPagesToShow + 1);
+    }
+    Func<int, string> makeIndexUrl = (p) => Url.Action("Index", new { page = p, q = q, cat = cat });
+}
+
+@if (totalPages > 1)
+{
+    <nav class="mt-4 d-flex justify-content-center" aria-label="Trang">
+        <ul class="pagination rounded-pagination align-items-center">
+
+            <li class="page-item @(page == 1 ? "disabled" : "")">
+                <a class="page-link" href="@(page == 1 ? "#" : makeIndexUrl(1))" aria-label="First">«</a>
+            </li>
+
+            @{
+                bool hasPrev = page > 1;
+                var prevPage = hasPrev ? page - 1 : 1;
+            }
+            <li class="page-item arrow @(hasPrev ? "" : "disabled")">
+                <a class="page-link" href="@(hasPrev ? makeIndexUrl(prevPage) : "#")" aria-label="Previous">
+                    <span aria-hidden="true"><i class="fa fa-chevron-left"></i></span>
+                </a>
+            </li>
+
+            @for (int i = startPage; i <= endPage; i++)
+            {
+                var active = i == page ? "active" : "";
+                <li class="page-item @active">
+                    <a class="page-link" href="@(i == page ? "#" : makeIndexUrl(i))">@i</a>
+                </li>
+            }
+
+            @if (endPage < totalPages)
+            {
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                <li class="page-item"><a class="page-link" href="@makeIndexUrl(totalPages)">@totalPages</a></li>
+            }
+
+            @{
+                bool hasNext = page < totalPages;
+                var nextPage = hasNext ? page + 1 : page;
+            }
+            <li class="page-item arrow @(hasNext ? "" : "disabled")">
+                <a class="page-link" href="@(hasNext ? makeIndexUrl(nextPage) : "#")" aria-label="Next">
+                    <span aria-hidden="true"><i class="fa fa-chevron-right"></i></span>
+                </a>
+            </li>
+
+            <li class="page-item @(page == totalPages ? "disabled" : "")">
+                <a class="page-link" href="@(page == totalPages ? "#" : makeIndexUrl(totalPages))" aria-label="Last">»</a>
+            </li>
+        </ul>
+    </nav>
+}

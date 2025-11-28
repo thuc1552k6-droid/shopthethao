@@ -1,0 +1,468 @@
+﻿/* =========================================
+   T&T SPORT1 — FULL UI REWORK (MyKingdom Style)
+   ========================================= */
+
+/* Colors */
+:root {
+    --mk-red: #d61c1b;
+    --mk-blue: #0c2c89;
+    --mk-border: #efefef;
+    --mk-text: #222;
+}
+
+/* RESET */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: #fff;
+    color: var(--mk-text);
+    margin: 0;
+}
+
+/* Remove underline */
+a, a:hover, a:active, a:focus {
+    text-decoration: none !important;
+    color: inherit;
+}
+
+/* =========================================
+   TOPBAR (BLUE)
+========================================= */
+.topbar {
+    background: var(--mk-blue) !important;
+    padding: 6px 0;
+    color: #fff;
+}
+
+    .topbar a, .topbar span {
+        color: #fff !important;
+        font-weight: 500;
+    }
+
+/* =========================================
+   HEADER
+========================================= */
+.header {
+    background: #fff !important;
+    border-bottom: 1px solid var(--mk-border);
+    padding: 14px 0;
+    z-index: 1000;
+}
+
+/* Search pill */
+.search-pill {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 900px;
+    height: 48px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    background: #f2f2f2;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    gap: 10px;
+}
+
+.search-pill-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.search-pill-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 15px;
+}
+
+/* =========================================
+   NAVBAR RED
+========================================= */
+.navbar-orange {
+    background: var(--mk-red) !important;
+    padding: 8px 0;
+    border-radius: 0 0 24px 24px;
+}
+
+    .navbar-orange .nav-link {
+        color: #fff !important;
+        padding: 10px 18px;
+        font-weight: 600;
+        border-radius: 16px;
+    }
+
+        .navbar-orange .nav-link:hover {
+            background: rgba(255,255,255,0.14) !important;
+        }
+
+/* =========================================
+   HERO SLIDER (BANNER)
+========================================= */
+
+/* khung slider */
+.hero-carousel {
+    position: relative;
+    margin: 18px auto;
+    max-width: 1200px;
+}
+
+/* TẤT CẢ BANNER CÙNG SIZE */
+.hero-slide-img {
+    width: 100%;
+    height: 500px; /* 👈 SIZE BANNER CỐ ĐỊNH */
+    object-fit: cover; /* giữ ảnh không méo */
+    border-radius: 16px;
+    object-position: top center;
+}
+
+/* nút điều hướng */
+.carousel .custom-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+}
+
+.carousel-control-prev.custom-control {
+    left: -30px;
+}
+
+.carousel-control-next.custom-control {
+    right: -30px;
+}
+
+.custom-arrow {
+    width: 46px;
+    height: 46px;
+    background: #fff;
+    border: 2px solid var(--mk-red);
+    color: var(--mk-red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* indicators */
+.carousel-indicators.custom-indicators {
+    bottom: -20px;
+}
+
+    .carousel-indicators.custom-indicators button {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ddd;
+    }
+
+    .carousel-indicators.custom-indicators .active {
+        background: var(--mk-red);
+        width: 12px;
+        height: 12px;
+    }
+
+/* =========================================
+   PRODUCT CARD
+========================================= */
+.product-card {
+    border-radius: 18px;
+    border: 1px solid #f1f1f1;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+}
+
+    .product-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(0,0,0,0.08);
+    }
+
+/* BUTTON */
+.btn-orange {
+    background: var(--mk-red);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+}
+
+    .btn-orange:hover {
+        background: #b81717;
+    }
+
+/* Dropdown fix */
+.dropdown-menu {
+    z-index: 99999 !important;
+}
+
+/* Responsive */
+@media (max-width:768px) {
+    .hero-slide-img {
+        height: 260px;
+    }
+
+    .carousel-control-prev.custom-control {
+        left: -10px;
+    }
+
+    .carousel-control-next.custom-control {
+        right: -10px;
+    }
+}
+/* ADMIN đứng ngoài cùng bên phải */
+.admin-box a {
+    background: rgba(255, 204, 0, 0.15);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+    .admin-box a:hover {
+        background: rgba(255, 204, 0, 0.25);
+    }
+/* ======= Site additions: card + pagination + hero + search pill ======= */
+
+/* Card UI */
+.card {
+    border-radius: 10px;
+    transition: all 0.25s ease-in-out;
+}
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+    }
+
+    .card img {
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover img {
+        transform: scale(1.03);
+    }
+
+/* Search pill (centered) */
+.search-pill {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 900px;
+    height: 48px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    background: #f2f2f2;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    gap: 10px;
+}
+
+    .search-pill .search-pill-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(0,0,0,0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        border: none;
+    }
+
+.search-pill-input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    outline: none;
+    font-size: 15px;
+    color: #333;
+}
+
+    .search-pill-input::placeholder {
+        color: #666;
+    }
+
+/* Hero carousel images (rounded banners) */
+.hero-slide-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+/* Carousel custom controls */
+.carousel .custom-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: transparent;
+    border: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    transition: transform .12s ease;
+    outline: none;
+}
+
+.carousel .carousel-control-prev.custom-control {
+    left: -28px;
+}
+
+.carousel .carousel-control-next.custom-control {
+    right: -28px;
+}
+
+.custom-arrow {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    color: #d61c1b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #d61c1b;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+    .custom-arrow i {
+        font-size: 16px;
+    }
+
+/* Pagination (rounded) */
+.rounded-pagination {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+
+    .rounded-pagination .page-item {
+        margin: 0 6px;
+    }
+
+    .rounded-pagination .page-link {
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #f1f1f1;
+        background: #f7f7f7;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .rounded-pagination .page-item.active .page-link {
+        background: #d61c1b;
+        color: #fff;
+        border-color: #d61c1b;
+        box-shadow: 0 6px 18px rgba(214,28,27,0.16);
+    }
+
+    .rounded-pagination .page-item.disabled .page-link {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .rounded-pagination .page-item.arrow .page-link {
+        background: #fff;
+        border-radius: 50%;
+        border: 2px solid #d61c1b;
+        color: #d61c1b;
+        width: 44px;
+        height: 44px;
+    }
+
+    .rounded-pagination .page-item.arrow.disabled .page-link {
+        border-color: #eee;
+        color: #ddd;
+    }
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .hero-slide-img {
+        border-radius: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .custom-control {
+        width: 40px;
+        height: 40px;
+    }
+
+    .custom-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+
+    .search-pill {
+        max-width: 100%;
+        height: 44px;
+        margin: 0 8px;
+    }
+
+    .search-pill-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .search-pill-input {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 576px) {
+    .rounded-pagination .page-link {
+        width: 30px;
+        height: 30px;
+    }
+
+    .rounded-pagination .page-item.arrow .page-link {
+        width: 36px;
+        height: 36px;
+    }
+}
+/* Admin dashboard small helpers */
+.card {
+    border-radius: 12px;
+}
+
+    .card .bg-light {
+        background: #f8f9fa !important;
+    }
+
+.list-group-item {
+    border: none;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.table thead th {
+    border-bottom: 2px solid #eee;
+}
+
+.badge {
+    font-weight: 600;
+}

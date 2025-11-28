@@ -1,0 +1,10 @@
+﻿@model IEnumerable<shopthethao.Models.Category>
+
+<ul class="dropdown-menu">
+    @foreach (var c in Model)
+    {
+        <li><a class="dropdown-item" href="@Url.Action("Index","Products", new { cat = c.Slug })">@c.Name</a></li>
+    }
+    <li><hr /></li>
+    <li><a class="dropdown-item" href="@Url.Action("Index","Products")">Tất cả</a></li>
+</ul>

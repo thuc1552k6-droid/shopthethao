@@ -1,0 +1,122 @@
+﻿@model shopthethao.Models.Order
+@using shopthethao.Models
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+
+<h2>Chi tiết Đơn hàng #@Model.Id</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <h4>Thông tin người nhận</h4>
+        <p>
+            <strong>@Model.RecipientName</strong><br />
+            @Model.RecipientPhone<br />
+            @Model.RecipientAddress
+        </p>
+
+        <p><strong>Tổng:</strong> @Model.TotalAmount.ToString("N0")</p>
+        <p>
+            <strong>Trạng thái hiện tại:</strong>
+            <span class="badge badge-primary">@Model.Status</span>
+        </p>
+    </div>
+
+    <div class="col-md-6">
+        <h4>Sản phẩm</h4>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>SL</th>
+                    <th>Giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var it in Model.Items)
+                {
+                    <tr>
+                        <td>@it.ProductName</td>
+                        <td>@it.Quantity</td>
+                        <td>@it.UnitPrice.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<h4>Thay đổi trạng thái</h4>
+@using (Html.BeginForm("ChangeStatus", "AdminOrders", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", Model.Id)
+
+    <div class="form-row align-items-center">
+        <div class="col-auto">
+            <select name="newStatus" class="form-control">
+                @foreach (var s in ViewBag.StatusList as IEnumerable<OrderStatus>)
+                {
+                    <option value="@s" @(Model.Status == s ? "selected" : "")>@s</option>
+                }
+            </select>
+        </div>
+
+        <div class="col">
+            <input type="text" name="note" class="form-control" placeholder="Ghi chú (tuỳ chọn)" />
+        </div>
+
+        <div class="col-auto">
+            <button class="btn btn-success">Cập nhật</button>
+        </div>
+    </div>
+}
+
+<hr />
+
+<h4>Lịch sử trạng thái</h4>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Thời gian</th>
+            <th>Từ</th>
+            <th>Đến</th>
+            <th>Ghi chú</th>
+            <th>Người thay đổi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.StatusHistory.OrderByDescending(x => x.ChangedAt))
+        {
+            <tr>
+                <td>@h.ChangedAt.ToLocalTime().ToString("g")</td>
+                <td>@h.FromStatus</td>
+                <td>@h.ToStatus</td>
+                <td>@h.Note</td>
+                <td>@h.ChangedByUserId</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<h4>Huỷ đơn hàng</h4>
+@using (Html.BeginForm("Cancel", "AdminOrders", FormMethod.Post, new { onsubmit = "return confirm('Xác nhận huỷ đơn?');" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", Model.Id)
+
+    <div class="form-group">
+        <input type="text" name="reason" class="form-control" placeholder="Lý do huỷ (tuỳ chọn)" />
+    </div>
+
+    <button class="btn btn-danger">Huỷ đơn</button>
+}

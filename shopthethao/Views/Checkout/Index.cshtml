@@ -1,0 +1,221 @@
+﻿@model shopthethao.Models.CheckoutVM
+@{
+    ViewBag.Title = "Thanh toán";
+}
+
+<div class="container my-4">
+    <div class="row">
+
+        <!-- LEFT FORM -->
+        <div class="col-md-7">
+            <h2>Thanh toán</h2>
+
+            @using (Html.BeginForm("PlaceOrder", "Checkout", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <!-- THÔNG TIN -->
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.CustomerName, "Họ tên")
+                    @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", placeholder = "Họ tên" })
+                    @Html.ValidationMessageFor(m => m.CustomerName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Phone, "Điện thoại")
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "Số điện thoại" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.ShippingAddress, "Địa chỉ giao hàng")
+                    @Html.TextAreaFor(m => m.ShippingAddress, 4, 80, new { @class = "form-control", placeholder = "Địa chỉ nhận hàng" })
+                    @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.VoucherCode, "Mã giảm giá")
+                    @Html.TextBoxFor(m => m.VoucherCode, new { @class = "form-control", placeholder = "Mã giảm giá" })
+                </div>
+
+                <hr />
+
+                <!-- PAYMENT UI -->
+                <h5>Phương thức thanh toán</h5>
+
+                <style>
+                    .payment-option {
+                        cursor: pointer;
+                        transition: .15s;
+                    }
+
+                        .payment-option img {
+                            width: 40px;
+                            height: auto;
+                            margin-right: 12px;
+                        }
+
+                        .payment-option.active {
+                            background: #f3f8ef;
+                            border-color: #cbe8b9;
+                            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+                        }
+
+                    .meta small {
+                        color: #6c757d;
+                    }
+                </style>
+
+                <div class="list-group mb-4" id="payment-options">
+
+                    <!-- COD -->
+                    <label class="list-group-item d-flex align-items-center payment-option">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "COD", new { @class = "me-2" })
+                        <img src="@Url.Content("~/Content/payment/cod.png")" alt="COD" />
+                        <div class="meta">
+                            <strong>Thanh toán khi nhận hàng (COD)</strong><br />
+                            <small>Trả tiền khi nhận hàng</small>
+                        </div>
+                    </label>
+
+                    <!-- MOMO -->
+                    <label class="list-group-item d-flex align-items-center payment-option">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "MoMo", new { @class = "me-2" })
+                        <img src="@Url.Content("~/Content/payment/momo.png")" alt="MoMo" />
+                        <div class="meta">
+                            <strong>MoMo</strong><br />
+                            <small>Thanh toán qua ứng dụng MoMo</small>
+                        </div>
+                    </label>
+
+                    <!-- ZALOPAY -->
+                    <label class="list-group-item d-flex align-items-center payment-option">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "Zalopay", new { @class = "me-2" })
+                        <img src="@Url.Content("~/Content/payment/zalopay.png")" alt="ZaloPay" />
+                        <div class="meta">
+                            <strong>ZaloPay</strong><br />
+                            <small>Thanh toán bằng ZaloPay</small>
+                        </div>
+                    </label>
+
+                    <!-- CARD -->
+                    <label class="list-group-item d-flex align-items-center payment-option">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "Card", new { @class = "me-2", id = "pay-card-radio" })
+                        <img src="@Url.Content("~/Content/payment/card.png")" alt="Thẻ" />
+                        <div class="meta">
+                            <strong>Thẻ (Visa / Master)</strong><br />
+                            <small>Thanh toán bằng thẻ quốc tế</small>
+                        </div>
+                    </label>
+
+                </div>
+
+                <!-- CARD FORM -->
+                <div id="card-form" class="card p-3 mb-3" style="display:none;">
+                    <div class="mb-2">
+                        <label>Số thẻ</label>
+                        <input name="CardNumber" class="form-control" placeholder="xxxx xxxx xxxx xxxx" />
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label>Hết hạn (MM/YY)</label>
+                            <input name="CardExpiry" class="form-control" placeholder="MM/YY" />
+                        </div>
+                        <div class="col">
+                            <label>CVC</label>
+                            <input name="CardCVC" class="form-control" placeholder="CVC" />
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-success btn-lg w-100" type="submit">Đặt hàng</button>
+            }
+        </div>
+
+        <!-- RIGHT SUMMARY -->
+        <div class="col-md-5">
+            <div class="card sticky-top" style="top:20px">
+                <div class="card-body">
+                    <h5>Tóm tắt đơn</h5>
+
+                    <ul class="list-group mb-3">
+                        @foreach (var it in Model.Items)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@(it.Name ?? it.ProductName)</strong>
+                                    @if (!string.IsNullOrEmpty(it.Size))
+                                    {<div class="small text-muted">Size: @it.Size</div>}
+                                </div>
+                                <div class="text-end">
+                                    <div>@String.Format("{0:N0}", it.Price) ₫ x @it.Quantity</div>
+                                    <small class="text-muted">@String.Format("{0:N0}", it.Price * it.Quantity) ₫</small>
+                                </div>
+                            </li>
+                        }
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Phí vận chuyển</span>
+                            <strong>@String.Format("{0:N0}", Model.ShippingFee) ₫</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Giảm giá</span>
+                            <strong>-@String.Format("{0:N0}", Model.Discount) ₫</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Tổng cộng</span>
+                            <strong class="fs-5">@String.Format("{0:N0}", Model.SubTotal + Model.ShippingFee - Model.Discount) ₫</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        (function () {
+
+            // highlight selected payment option
+            function refreshActive() {
+                document.querySelectorAll('.payment-option').forEach(x => x.classList.remove('active'));
+                let checked = document.querySelector('input[name="PaymentMethod"]:checked');
+                if (checked) checked.closest('.payment-option').classList.add('active');
+            }
+
+            // click label selects radio
+            document.querySelectorAll('.payment-option').forEach(lbl => {
+                lbl.addEventListener('click', () => {
+                    let radio = lbl.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            });
+
+            // toggle card form
+            function toggleCard() {
+                let cardRadio = document.querySelector('input[value="Card"]');
+                document.getElementById('card-form').style.display = cardRadio.checked ? "block" : "none";
+            }
+
+            document.querySelectorAll('input[name="PaymentMethod"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    refreshActive();
+                    toggleCard();
+                });
+            });
+
+            // initial
+            refreshActive();
+            toggleCard();
+
+        })();
+    </script>
+
+    @Scripts.Render("~/bundles/jqueryval")
+}
